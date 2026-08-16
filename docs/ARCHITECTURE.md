@@ -1,224 +1,119 @@
-# 🎯 Vrum - Arquitetura do Sistema de Preços
+# 🏛️ Arquitetura do Sistema - Vrum
 
-## Fluxo de Dados Completo
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                         USUÁRIO                                  │
-│                                                                   │
-│  1. Abre o app → Vê mapa com localização atual                  │
-│  2. Insere destino → "Praça do Comércio, Lisboa"                │
-└─────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    VRUM APP (Frontend)                           │
-│                                                                   │
-│  HomeScreen → DestinationInputScreen → ResultsScreen            │
-└─────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    RideService.ts                                │
-│                                                                   │
-│  getEstimates(origin, destination)                              │
-│      │                                                            │
-│      ├─→ Chama DistanceService                                  │
-│      ├─→ Chama PricingService                                   │
-│      └─→ Gera deep links                                        │
-└─────────────────────────────────────────────────────────────────┘
-                              │
-                    ┌─────────┴─────────┐
-                    ▼                   ▼
-        ┌───────────────────┐  ┌───────────────────┐
-        │ DistanceService   │  │ PricingService    │
-        │                   │  │                   │
-        │ 1. Google Maps    │  │ 1. Fórmulas       │
-        │    Distance API   │  │    de preço       │
-        │                   │  │                   │
-        │ 2. Fallback:      │  │ 2. Surge          │
-        │    Haversine      │  │    pricing        │
-        │    Formula        │  │                   │
-        │                   │  │ 3. CO₂            │
-        │ Retorna:          │  │    cálculo        │
-        │ • distanceKm      │  │                   │
-        │ • durationMin     │  │ Retorna:          │
-        │                   │  │ • price (€)       │
-        └───────────────────┘  └───────────────────┘
-                    │                   │
-                    └─────────┬─────────┘
-                              ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    ESTIMATIVAS GERADAS                           │
-│                                                                   │
-│  [                                                               │
-│    {                                                             │
-│      provider: "Uber",                                           │
-│      category: "X",                                              │
-│      price: 8.50,          ← Calculado!                         │
-│      etaMinutes: 4,        ← Estimado                           │
-│      durationMinutes: 15,  ← Da API/Haversine                   │
-│      co2Token: 120,        ← Calculado                          │
-│      deepLink: "uber://..." ← Gerado                            │
-│    },                                                            │
-│    { provider: "Bolt", ... },                                   │
-│    ...                                                           │
-│  ]                                                               │
-└─────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    ResultsScreen                                 │
-│                                                                   │
-│  ┌─────────────────────────────────────────────────────────┐   │
-│  │ 🚗 Uber X                               8.50€ estimado  │   │
-│  │ 4 min espera • 15 min viagem                            │   │
-│  │ 🌍 120g CO₂                                             │   │
-│  └─────────────────────────────────────────────────────────┘   │
-│                                                                   │
-│  ┌─────────────────────────────────────────────────────────┐   │
-│  │ ⚡ Bolt Economy                         7.80€ estimado  │   │
-│  │ 3 min espera • 15 min viagem                            │   │
-│  │ 🌍 130g CO₂                                             │   │
-│  └─────────────────────────────────────────────────────────┘   │
-│                                                                   │
-│  ┌─────────────────────────────────────────────────────────┐   │
-│  │ 🌱 Uber Green                           9.20€ estimado  │   │
-│  │ 6 min espera • 15 min viagem            [Eco Badge]     │   │
-│  │ 🌍 50g CO₂                                              │   │
-│  └─────────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────────┘
-                              │
-                    Usuário clica em "Bolt Economy"
-                              ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    DEEP LINK ATIVADO                             │
-│                                                                   │
-│  Linking.openURL("bolt://riderequest?...")                      │
-└─────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                    APP BOLT ABRE                                 │
-│                                                                   │
-│  ✅ Origem: Localização atual (pré-preenchida)                  │
-│  ✅ Destino: Praça do Comércio (pré-preenchido)                 │
-│  ✅ Preço REAL: 7.95€ (pode variar um pouco)                    │
-│                                                                   │
-│  [Botão: Solicitar Corrida]  ← Usuário confirma aqui           │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-## Cálculo de Preço Detalhado
-
-### Exemplo Real: Lisboa Centro → Aeroporto
-
-**Dados de Entrada:**
-```
-Origem: 38.7223, -9.1393 (Praça do Comércio)
-Destino: 38.7756, -9.1354 (Aeroporto)
-```
-
-**Passo 1: Calcular Distância**
-```
-Google Maps Distance Matrix API
-↓
-Distância: 7.2 km
-Duração: 18 minutos
-```
-
-**Passo 2: Calcular Preço (Uber X)**
-```typescript
-const config = {
-  baseFare: 2.50,
-  perKm: 0.85,
-  perMinute: 0.20,
-  minimumFare: 4.50,
-  bookingFee: 0.50
-}
-
-price = 2.50                    // Base
-      + (7.2 × 0.85)           // = 6.12 (distância)
-      + (18 × 0.20)            // = 3.60 (tempo)
-      + 0.50                    // Booking fee
-      = 12.72€
-
-// Verificar mínimo
-price = Math.max(12.72, 4.50) = 12.72€
-
-// Arredondar
-price = 12.72€ ✅
-```
-
-**Passo 3: Aplicar Surge (se hora de pico)**
-```typescript
-// Se for 18h (rush hour)
-surgeMultiplier = 1.3
-
-price = 12.72 × 1.3 = 16.54€ ⚡
-```
-
-**Passo 4: Calcular CO₂**
-```typescript
-// Uber X = carro gasolina padrão
-co2 = 7.2 km × 120 g/km = 864g CO₂
-```
-
-**Resultado Final:**
-```json
-{
-  "provider": "Uber",
-  "category": "X",
-  "price": 16.54,
-  "currency": "EUR",
-  "etaMinutes": 5,
-  "durationMinutes": 18,
-  "co2Token": 864,
-  "surgeMultiplier": 1.3,
-  "deepLink": "uber://?client_id=Vrum&action=setPickup&..."
-}
-```
-
-## Comparação: Estimativa vs Real
-
-| Serviço | Vrum (Estimado) | App Real | Diferença |
-|---------|-----------------|----------|-----------|
-| Uber X | 12.72€ | 12.50€ | -1.7% ✅ |
-| Bolt Economy | 11.45€ | 11.80€ | +3.0% ✅ |
-| Uber Green | 13.82€ | 14.00€ | +1.3% ✅ |
-
-**Precisão média: ~95%** 🎯
-
-## Vantagens da Nossa Abordagem
-
-### ✅ Para o Usuário
-- **Rápido**: Vê todos os preços em 1 segundo
-- **Conveniente**: Não precisa abrir 5 apps diferentes
-- **Informado**: Compara preço, tempo, CO₂
-- **Transparente**: Sabe que é estimativa
-
-### ✅ Para o Desenvolvedor
-- **Simples**: Sem APIs complexas
-- **Confiável**: Não depende de APIs de terceiros
-- **Escalável**: Fácil adicionar novos serviços
-- **Legal**: Não viola ToS
-
-### ✅ Para o Negócio
-- **MVP rápido**: Funciona desde o dia 1
-- **Sem custos**: Não paga por APIs (ou muito pouco)
-- **Monetizável**: Pode adicionar afiliados depois
-- **Diferenciado**: Foco em sustentabilidade
-
-## Próximos Passos
-
-1. **Testar com usuários reais** → Validar precisão
-2. **Aplicar para Uber API** → Obter preços reais
-3. **Adicionar mais serviços** → Cabify, 99, etc.
-4. **Machine Learning** → Melhorar estimativas com dados históricos
-5. **Parcerias** → Negociar comissões com operadores
+Este documento descreve a arquitetura técnica, os padrões de projeto, o fluxo de dados e os princípios de engenharia aplicados no **Vrum**.
 
 ---
 
-**Status Atual**: ✅ MVP Funcional  
-**Próximo Milestone**: 🎯 100 usuários beta  
-**Objetivo**: 🚀 Lançamento público Q2 2026
+## 🗺️ Visão Geral da Arquitetura
+
+O **Vrum** segue uma arquitetura modular baseada em **Camadas Desacopladas (Layered Architecture)**, priorizando a abordagem **Offline-First**, **Multiplataforma (Android, iOS, Web)** e **Alta Resiliência (Graceful Degradation)**.
+
+```mermaid
+graph TD
+    subgraph UI_Layer [Camada de Apresentação]
+        A[AppNavigator] --> B[HomeScreen]
+        A --> C[RouteInputScreen / Web]
+        A --> D[ResultsScreen / Web]
+        A --> E[HistoryScreen]
+        A --> F[PaymentsScreen]
+        A --> G[SettingsScreen / ProfileEditScreen]
+        A --> H[HelpScreen]
+    end
+
+    subgraph Components [Componentes Compartilhados]
+        C1[RideCard]
+        C2[AppMap Component]
+        C3[ErrorBoundary]
+    end
+
+    subgraph Domain_Services [Camada de Serviços & Domínio]
+        S1[GeocodingService]
+        S2[DistanceService]
+        S3[PricingService]
+        S4[RideService]
+        S5[StorageService]
+        S6[AuthService]
+    end
+
+    subgraph External_APIs [Provedores e Fontes Externas]
+        E1[OpenStreetMap Photon API]
+        E2[OpenStreetMap OSRM Engine]
+        E3[Open-Meteo Weather API]
+        E4[Google Maps / Places API]
+        E5[Firebase Auth & Firestore]
+        E6[Deep Links Uber / Bolt]
+    end
+
+    UI_Layer --> Components
+    UI_Layer --> Domain_Services
+    Components --> Domain_Services
+    S1 --> E1
+    S1 --> E4
+    S2 --> E2
+    S2 --> E4
+    S3 --> E3
+    S4 --> S2
+    S4 --> S3
+    S4 --> E6
+    S5 --> E5
+    S6 --> E5
+```
+
+---
+
+## 🧩 Detalhamento dos Componentes & Serviços
+
+### 1. `GeocodingService` (`src/services/GeocodingService.ts`)
+- **Responsabilidade**: Converter pesquisas de texto em coordenadas GPS georreferenciadas e realizar geocodificação reversa.
+- **Estratégia**:
+  - *Primária Aberta*: OpenStreetMap Photon (`https://photon.komoot.io/api/`), com bias geográfico para Portugal (`lat=38.72, lon=-9.14`).
+  - *Fallback / Complementar*: Google Places API quando chave de API configurada.
+
+### 2. `DistanceService` (`src/services/DistanceService.ts`)
+- **Responsabilidade**: Calcular distância rodoviária real (em km) e duração de condução (em minutos).
+- **Estratégia em Cascata**:
+  1. *Google Distance Matrix API* (se chave configurada e com faturamento).
+  2. *OpenStreetMap OSRM Routing Engine* (`https://router.project-osrm.org/route/v1/driving/`) com cálculo em malha viária real.
+  3. *Haversine Dinâmico* (fórmula de cálculo esférico corrigida com fator rodoviário de 1.3x para operação 100% offline).
+
+### 3. `PricingService` (`src/services/PricingService.ts`)
+- **Responsabilidade**: Calcular tarifas estimadas com base na regulamentação TVDE 2026, horários e condições meteorológicas.
+- **Tabelas Tarifárias Multi-Cidades**:
+  - **Lisboa**: Base 2.50€, 0.85€/km, 0.20€/min, Mínimo 4.50€.
+  - **Porto**: Base 2.20€, 0.80€/km, 0.18€/min, Mínimo 4.00€.
+  - **Algarve**: Base 2.80€, 0.95€/km, 0.22€/min, Mínimo 5.00€.
+- **Motor de Tarifa Dinâmica (Surge)**:
+  - Horário de Ponta em dias úteis (7h30-9h30 e 17h30-19h45): Multiplicador 1.25x.
+  - Noites de Fim-de-Semana (23h00-04h00): Multiplicador 1.35x.
+  - Chuva em Tempo Real via API Open-Meteo: Adiciona +20% quando precipitação > 0.5 mm/h.
+
+### 4. `RideService` (`src/services/RideService.ts`)
+- **Responsabilidade**: Orquestrar o cálculo simultâneo das 11 opções de transporte e formatar os Deep Links oficiais.
+- **Matriz de Veículos**:
+  - *Uber*: UberX, Uber Green, Uber Comfort, Uber XL, Uber Assist.
+  - *Bolt*: Bolt Economy, Bolt Comfort, Bolt XL, Bolt Electric.
+  - *Trotinetes*: Uber Scooter, Bolt Scooter (disponíveis para rotas urbanas até 6 km).
+
+### 5. `StorageService` (`src/services/StorageService.ts`)
+- **Responsabilidade**: Gerenciamento de persistência local offline-first via `@react-native-async-storage/async-storage`.
+- **Coleções Persistidas**:
+  - Buscas recentes (`@vrum_recent_searches`).
+  - Histórico de viagens com detalhes de recibo e CO₂ (`@vrum_trip_history`).
+  - Locais guardados (`@vrum_saved_places`).
+  - Métodos de pagamento (`@vrum_payment_methods`).
+  - Cupons promocionais ativos (`@vrum_active_coupon`).
+
+### 6. `AuthService` & `AuthContext` (`src/services/AuthService.ts`)
+- **Responsabilidade**: Gestão de identidade de utilizadores com Firebase Authentication.
+- **Recursos**:
+  - Login / Registo com Email e Senha.
+  - Recuperação de Palavra-passe via `sendPasswordResetEmail`.
+  - **Modo Convidado (Guest Mode)**: Permite acesso total e imediato às funcionalidades de comparação e histórico sem login obrigatório.
+
+---
+
+## 🔒 Princípios de Segurança e Boas Práticas
+
+1. **Zero Exposição de Chaves Secretas**: Todas as chaves e credenciais são isoladas em `.env` e mapeadas via `process.env.EXPO_PUBLIC_*`. O arquivo `.gitignore` bloqueia qualquer envio acidental.
+2. **Deep Linking Seguro**: Uso de esquemas de URL oficiais com validação de parâmetros (`encodeURIComponent`) e fallback para as lojas de aplicativos (Google Play e Apple App Store) caso o aplicativo não esteja instalado no aparelho.
+3. **Resiliência de Rede**: Todas as chamadas HTTP externas implementam `AbortController` com timeouts de segurança (3.5s a 5s) para evitar bloqueios de interface em redes instáveis.

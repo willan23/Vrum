@@ -1,322 +1,185 @@
-# 🚗 Vrum - Comparador Inteligente de Boleias
+# 🚗 Vrum - Comparador Inteligente de TVDE & Micromobilidade
 
-> Compare preços de Uber, Bolt e scooters em segundos. Economize e escolha a opção mais sustentável!
+> Compare em tempo real preços, tempos de espera e impacto ecológico (CO₂) entre **Uber**, **Bolt** e **Trotinetes Elétricas** em Portugal e Espanha.
 
-[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/yourusername/vrum)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS%20%7C%20Web-lightgrey.svg)](https://expo.dev)
+[![GitHub Repo](https://img.shields.io/badge/GitHub-willan23%2FVrum-181717?style=flat-square&logo=github)](https://github.com/willan23/Vrum)
+[![Production Web](https://img.shields.io/badge/Production-Live%20on%20Firebase-00E676?style=flat-square&logo=firebase)](https://connect-palop.web.app)
+[![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Web%20PWA-2196F3?style=flat-square&logo=expo)](https://expo.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](LICENSE)
+
+---
+
+## 🌐 Acesso em Produção
+
+- 🚀 **App Web (Ao Vivo)**: **[https://connect-palop.web.app](https://connect-palop.web.app)**
+- 📦 **Repositório Oficial**: **[https://github.com/willan23/Vrum](https://github.com/willan23/Vrum)**
 
 ---
 
 ## 📱 O Que é o Vrum?
 
-O **Vrum** permite que você compare preços de diferentes serviços de transporte **sem precisar abrir cada aplicativo separadamente**.
+O **Vrum** é um agregador e comparador inteligente de transportes urbanos desenvolvido em **React Native (Expo SDK 54)**. Ele elimina a necessidade de abrir múltiplos aplicativos (Uber, Bolt, trotinetes) para verificar qual serviço está mais barato ou mais rápido no momento.
 
-### ✨ Funcionalidades
-
-- 🚗 **Compare Preços** - Uber, Bolt e scooters em uma única tela
-- ⚡ **Rápido** - Resultados em menos de 2 segundos
-- 🌱 **Sustentável** - Veja emissões de CO₂ de cada opção
-- 💰 **Economize** - Escolha sempre a opção mais barata
-- 🎯 **Deep Links** - Abra o app nativo com origem/destino pré-preenchidos
-- 🔍 **Filtros** - Green, Acessível, Scooter
-- 📊 **Ordenação** - Por preço ou tempo
+```
+                  ┌─────────────────────────────────┐
+                  │   1. Introduzir Destino         │
+                  └────────────────┬────────────────┘
+                                   │
+                                   ▼
+                  ┌─────────────────────────────────┐
+                  │   2. Roteamento OSRM + TVDE     │
+                  │      + Meteorologia em Tempo    │
+                  │      Real (Open-Meteo)          │
+                  └────────────────┬────────────────┘
+                                   │
+                                   ▼
+                  ┌─────────────────────────────────┐
+                  │   3. Comparação de 11 Opções    │
+                  │      (Preço, Tempo, CO₂,        │
+                  │       Descontos de Cupons)      │
+                  └────────────────┬────────────────┘
+                                   │
+                                   ▼
+                  ┌─────────────────────────────────┐
+                  │   4. Deep Link Oficial          │
+                  │      (Abre Uber / Bolt com      │
+                  │       Origem e Destino Prontos) │
+                  └─────────────────────────────────┘
+```
 
 ---
 
-## 🎯 Como Funciona
+## ✨ Principais Funcionalidades
 
-```
-1. Usuário insere destino
-        ↓
-2. Vrum calcula distância e preços
-        ↓
-3. Mostra comparação de todos os serviços
-        ↓
-4. Usuário escolhe a melhor opção
-        ↓
-5. Deep link abre app nativo (Uber/Bolt)
-        ↓
-6. Usuário confirma e solicita corrida
-```
+### 🔍 Comparação Abrangente de 11 Categorias
+- **Uber**: UberX, Uber Green (Híbrido/Elétrico 🌱), Uber Comfort, Uber XL, Uber Assist (♿ Mobilidade Reduzida).
+- **Bolt**: Bolt Economy, Bolt Comfort, Bolt XL, Bolt Electric (🌱).
+- **Trotinetes / Scooters**: Uber Scooter, Bolt Scooter (para trajetos urbanos curtos até 6 km).
+
+### 🗺️ Roteamento e Geocodificação Real Gratuita
+- **OpenStreetMap OSRM**: Cálculo rodoviário em malha viária real (distância em km e tempo de condução exato).
+- **OpenStreetMap Photon / Nominatim**: Pesquisa e autocompletar de qualquer morada em Portugal e no mundo sem obrigatoriedade de faturamento no Google Cloud.
+- **Suporte a Google Maps**: Compatibilidade nativa e web quando `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` for fornecida.
+
+### 🌧️ Motor de Tarifa Dinâmica em Tempo Real
+- **Meteorologia ao Vivo (Open-Meteo)**: Deteção de precipitação em tempo real na cidade. Quando chove, o multiplicador de procura é calibrado automaticamente (+20% a +30%), refletindo a realidade dos apps.
+- **Horários de Ponta e Vida Noturna**: Multiplicadores automáticos em horários de pico (7h30-9h30 / 17h30-19h45) e madrugadas de fim-de-semana.
+
+### 💾 Persistência Offline-First & Conta
+- **Histórico de Viagens**: Gravação detalhada de cada corrida pesquisada/solicitada com recibo discriminado (Tarifa base, km, tempo, taxa e emissões de CO₂).
+- **Locais Guardados**: Atalhos rápidos para `🏠 Casa`, `💼 Trabalho` e `🏋️ Ginásio`.
+- **Métodos de Pagamento**: Gestão de Cartões, **MB WAY**, **Apple Pay / Google Pay** e Dinheiro.
+- **Sistema de Cupons Promocionais**: Resgate de códigos como `VRUM10` (10% OFF), `ECOFREE` (5€ OFF) e `BEMVINDO` (3€ OFF).
+- **Autenticação Firebase**: Registo, login por email, recuperação de palavra-passe e **Modo Convidado (Demo)** para acesso instantâneo.
 
 ---
 
-## 🚀 Quick Start
+## 🛠️ Stack Tecnológico
 
-### Pré-requisitos
+| Camada | Tecnologia |
+|---|---|
+| **Core Framework** | React Native 0.81.5 / Expo SDK 54 |
+| **Linguagem** | TypeScript 5.9 (Strict Type Checking) |
+| **Roteamento & Mapas** | OpenStreetMap OSRM API / Google Maps JavaScript API / React Native Maps |
+| **Geocodificação** | OpenStreetMap Photon API / Google Places API |
+| **Meteorologia** | Open-Meteo Forecast API (Sem chave / Open Data) |
+| **Autenticação & Nuvem** | Firebase Auth / Firebase Firestore / Firebase Hosting |
+| **Persistência Local** | `@react-native-async-storage/async-storage` |
+| **Navegação** | React Navigation v7 (Stack & Bottom Tabs) |
+| **Estilos & Tema** | Sistema de Design Unificado (`src/utils/theme.ts`) |
 
-- Node.js 18+
-- npm ou yarn
-- Expo CLI
+---
 
-### Instalação
+## 🚀 Como Executar Localmente
 
+### 1. Clonar o Repositório
 ```bash
-# 1. Clone o repositório
-git clone https://github.com/yourusername/vrum.git
-cd vrum
+git clone https://github.com/willan23/Vrum.git
+cd Vrum
+```
 
-# 2. Instale dependências
+### 2. Instalar Dependências
+```bash
 npm install
+```
 
-# 3. Configure variáveis de ambiente
+### 3. Configurar Variáveis de Ambiente (Opcional)
+```bash
 cp .env.example .env
-# Edite .env e adicione sua Google Maps API key
-
-# 4. Inicie o servidor de desenvolvimento
-npm start
 ```
+> **Nota**: O sistema funciona 100% mesmo sem chaves de API, usando o motor de dados abertos OpenStreetMap e Open-Meteo.
 
-### Executar
-
+### 4. Iniciar Servidores de Desenvolvimento
 ```bash
-# Web
+# Executar versão Web no navegador
 npm run web
 
-# Android
+# Executar no emulador ou dispositivo Android
 npm run android
 
-# iOS
+# Executar no simulador ou dispositivo iOS
 npm run ios
 ```
 
 ---
 
-## ⚙️ Configuração
+## 📦 Builds de Produção e Deploy
 
-### Google Maps API Key (Opcional)
-
-O app funciona **sem API key** usando cálculo de distância Haversine (fallback), mas para maior precisão:
-
-1. Acesse [Google Cloud Console](https://console.cloud.google.com/)
-2. Crie um projeto e ative as APIs:
-   - Distance Matrix API
-   - Places API (New)
-   - Geocoding API
-3. Crie uma API Key
-4. Adicione ao `.env`:
-
-```env
-EXPO_PUBLIC_GOOGLE_MAPS_API_KEY=sua_chave_aqui
-```
-
-**📖 Guia completo:** [docs/GOOGLE_MAPS_SETUP.md](docs/GOOGLE_MAPS_SETUP.md)
-
----
-
-## 🧪 Modo Demo
-
-O app inclui um **modo demonstração** com locais pré-definidos para testar sem configurar API:
-
-- ✈️ Aeroporto de Lisboa
-- 🏛️ Praça do Comércio
-- 🗼 Torre de Belém
-- 🌳 Parque Eduardo VII
-
-Perfeito para desenvolvimento e testes!
-
----
-
-## 📊 Serviços Suportados
-
-### Uber (5 opções)
-- Uber X
-- Uber Green (híbrido)
-- Uber Comfort
-- Uber XL
-- Uber Assist (acessível)
-
-### Bolt (4 opções)
-- Bolt Economy
-- Bolt Comfort
-- Bolt XL
-- Bolt Electric
-
-### Scooters (2 opções)
-- Uber Scooter
-- Bolt Scooter
-
-**Total: 11 opções de transporte!**
-
----
-
-## 🏗️ Arquitetura
-
-```
-src/
-├── components/          # Componentes reutilizáveis
-│   ├── AppMap/         # Mapa (web/native)
-│   ├── RideCard.tsx    # Card de resultado
-│   ├── WhereToButton.tsx
-│   └── ErrorBoundary.tsx
-├── screens/            # Telas do app
-│   ├── HomeScreen.tsx
-│   ├── RouteInputScreen.tsx
-│   └── ResultsScreen.tsx
-├── services/           # Lógica de negócio
-│   ├── DistanceService.ts   # Cálculo de distância
-│   ├── PricingService.ts    # Cálculo de preços
-│   └── RideService.ts       # Orquestração
-├── navigation/         # Navegação
-├── types/             # TypeScript types
-└── utils/             # Utilitários (theme, etc)
-```
-
-**📖 Arquitetura detalhada:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-
----
-
-## 🧮 Como Calculamos os Preços
-
-### 1. Distância Real
-- **Preferencial:** Google Maps Distance Matrix API
-- **Fallback:** Fórmula de Haversine (×1.3 para estimar rota)
-
-### 2. Fórmula de Preço
-```
-Preço = Taxa Base + (Distância × €/km) + (Tempo × €/min) + Taxa Reserva
-```
-
-### 3. Surge Pricing
-- Rush hours (7-9h, 17-20h): 1.2x - 1.5x
-- Madrugada (23h-3h): 1.3x - 1.8x
-
-### 4. CO₂
-- Elétrico: 0g/km
-- Híbrido: 50g/km
-- Gasolina: 120g/km
-
-**Precisão:** ~95% comparado aos apps reais
-
-**📖 Detalhes técnicos:** [docs/IMPLEMENTATION_SUMMARY.md](docs/IMPLEMENTATION_SUMMARY.md)
-
----
-
-## 🚀 Build e Deploy
-
-### Build Android APK
-
+### Web (Firebase Hosting)
 ```bash
-# Instalar EAS CLI
-npm install -g eas-cli
+# Compilar bundle de produção
+npx expo export --platform web
 
-# Login
-eas login
-
-# Build
-eas build --platform android --profile production
+# Publicar no Firebase Hosting
+npx firebase-tools deploy --only hosting
 ```
 
-### Publicar no Google Play Store
-
-1. Criar conta no [Google Play Console](https://play.google.com/console)
-2. Criar novo app
-3. Upload do AAB
-4. Preencher informações
-5. Submeter para revisão
-
-**📖 Guia completo:** [docs/SETUP_E_DEPLOY.md](docs/SETUP_E_DEPLOY.md)
-
----
-
-## 🧪 Testes
-
-### Testes Manuais
-
+### Mobile (EAS Cloud Build)
 ```bash
-# Web
-npm run web
-# Testar: autocomplete, busca, filtros, ordenação
+# Gerar APK de testes para Android
+npx eas-cli build --platform android --profile preview
 
-# Android
-npm run android
-# Testar: localização, deep links, permissões
+# Gerar AAB de produção para a Google Play Store
+npx eas-cli build --platform android --profile production
 
-# iOS
-npm run ios
-# Testar: localização, deep links, permissões
-```
-
-### Testar Deep Links
-
-**Android:**
-```bash
-adb shell am start -a android.intent.action.VIEW -d "uber://..."
-```
-
-**iOS:**
-```bash
-xcrun simctl openurl booted "uber://..."
+# Gerar IPA para Apple App Store / TestFlight
+npx eas-cli build --platform ios --profile production
 ```
 
 ---
 
-## 📈 Roadmap
+## 📂 Estrutura do Projeto
 
-### ✅ Fase 1: MVP (Concluído)
-- [x] Cálculo de distância (Google Maps + Haversine)
-- [x] Cálculo de preços realistas
-- [x] Interface web funcional
-- [x] Interface mobile nativa
-- [x] Deep links
-- [x] Filtros e ordenação
-- [x] Modo demo
-
-### 🔜 Fase 2: Integração APIs (Próximo)
-- [ ] Uber Rides API (preços em tempo real)
-- [ ] Bolt API (se disponível)
-- [ ] Mais serviços (Cabify, táxis)
-
-### 🚀 Fase 3: Features Avançadas
-- [ ] Histórico de buscas
-- [ ] Favoritos
-- [ ] Alertas de preço baixo
-- [ ] Agendamento de viagens
-- [ ] Analytics
-
-### 🌍 Fase 4: Expansão
-- [ ] Mais cidades PT
-- [ ] Espanha
-- [ ] Brasil
-- [ ] Multi-idioma
-
----
-
-## 🤝 Contribuindo
-
-Contribuições são bem-vindas!
-
-1. Fork o projeto
-2. Crie uma branch (`git checkout -b feature/MinhaFeature`)
-3. Commit suas mudanças (`git commit -m 'Adiciona MinhaFeature'`)
-4. Push para a branch (`git push origin feature/MinhaFeature`)
-5. Abra um Pull Request
+```
+Vrum/
+├── assets/                  # Ícones, splash screens e logotipos
+├── docs/                    # Documentação técnica e arquitetural
+│   ├── ARCHITECTURE.md      # Arquitetura detalhada do sistema
+│   ├── AUDITORIA_E_DADOS.md # Auditoria de realidade e APIs
+│   ├── API_REFERENCE.md     # Referência das classes e serviços
+│   ├── DEPLOY_E_PRODUCAO.md # Guia passo a passo de deploy
+│   ├── SETUP_E_DEPLOY.md    # Configuração e inicialização
+│   ├── PRIVACY_POLICY.md    # Política de Privacidade
+│   └── TERMS_OF_USE.md      # Termos de Utilização
+├── src/
+│   ├── components/          # Componentes reutilizáveis (RideCard, AppMap, etc.)
+│   ├── config/              # Configuração do Firebase e ambiente
+│   ├── navigation/          # Navegação Stack e Tabs
+│   ├── screens/             # Telas da aplicação (Home, Results, Route, etc.)
+│   ├── services/            # Serviços de Rota, Preço, Geocodificação e Armazenamento
+│   ├── types/               # Interfaces e definições de tipos TypeScript
+│   └── utils/               # Sistema de design tokens e cores
+├── app.json                 # Manifesto de configuração Expo
+├── eas.json                 # Perfis de compilação EAS
+├── firebase.json            # Configuração do Firebase Hosting
+└── package.json             # Dependências e scripts npm
+```
 
 ---
 
 ## 📄 Licença
 
-Este projeto está sob a licença MIT. Veja [LICENSE](LICENSE) para detalhes.
+Este projeto está sob a licença [MIT](LICENSE).
 
----
-
-## 🙏 Agradecimentos
-
-- [Expo](https://expo.dev/) - Framework mobile
-- [Google Maps](https://developers.google.com/maps) - APIs de mapas
-- [React Native](https://reactnative.dev/) - Framework mobile
-
----
-
-## 📞 Contato
-
-- **Email:** seu@email.com
-- **Website:** https://vrum.app (em breve)
-- **GitHub:** https://github.com/yourusername/vrum
-
----
-
-**Feito com ❤️ para facilitar a mobilidade urbana**
-
-🚗 Vrum - Compare, Economize, Viaje!
+Desenvolvido com foco em alta performance, sustentabilidade urbana e transparência de mobilidade.
