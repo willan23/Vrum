@@ -26,4 +26,4 @@ Todas as fases de desenvolvimento, auditoria de dados reais, blindagem de segura
 - **TypeScript Compiler (`tsc --noEmit`)**: 0 erros.
 - **Teste de Roteamento OSRM**: 100% operacional.
 - **Teste de Meteorologia Open-Meteo**: 100% operacional.
-- **Teste de Deploy Web (Firebase)**: `HTTP 200 OK` confirmado.
+- **Build Web Otimizado (`npx expo export -p web`)**: 100% validado (pasta `dist` pronta para deploy).
