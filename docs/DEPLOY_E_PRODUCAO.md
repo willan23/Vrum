@@ -24,7 +24,7 @@ npx firebase-tools deploy --only hosting
 ```
 
 ### URL Ativa
-- 🔗 **Ambiente de Produção**: **[https://connect-palop.web.app](https://connect-palop.web.app)**
+- 🔗 **Ambiente de Produção**: *Definido após a criação do projeto Firebase próprio do Vrum (ex: `https://vrum-app.web.app`)*
 
 ---
 

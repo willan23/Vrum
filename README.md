@@ -3,7 +3,6 @@
 > Compare em tempo real preços, tempos de espera e impacto ecológico (CO₂) entre **Uber**, **Bolt** e **Trotinetes Elétricas** em Portugal e Espanha.
 
 [![GitHub Repo](https://img.shields.io/badge/GitHub-willan23%2FVrum-181717?style=flat-square&logo=github)](https://github.com/willan23/Vrum)
-[![Production Web](https://img.shields.io/badge/Production-Live%20on%20Firebase-00E676?style=flat-square&logo=firebase)](https://connect-palop.web.app)
 [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Web%20PWA-2196F3?style=flat-square&logo=expo)](https://expo.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)](LICENSE)
@@ -12,8 +11,8 @@
 
 ## 🌐 Acesso em Produção
 
-- 🚀 **App Web (Ao Vivo)**: **[https://connect-palop.web.app](https://connect-palop.web.app)**
 - 📦 **Repositório Oficial**: **[https://github.com/willan23/Vrum](https://github.com/willan23/Vrum)**
+- 🚀 **App Web**: *Configure um projeto Firebase dedicado para o Vrum antes de realizar o deploy.*
 
 ---
 

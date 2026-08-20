@@ -17,7 +17,7 @@ Todas as fases de desenvolvimento, auditoria de dados reais, blindagem de segura
 | **Perfil, Termos & Privacidade** | ✅ Concluído | Android, iOS, Web | Avatares com emojis, termos de uso e política in-app. |
 | **Centro de Ajuda & FAQ Dinâmico** | ✅ Concluído | Android, iOS, Web | Pesquisa em tempo real, acordeão expansível e formulário de suporte. |
 | **Autenticação Firebase & Guest** | ✅ Concluído | Android, iOS, Web | Login por email, recuperação de senha e modo convidado para teste rápido. |
-| **Deploy de Produção Web** | ✅ Concluído | Web (Firebase) | Ao vivo com HTTPS em [https://connect-palop.web.app](https://connect-palop.web.app). |
+| **Deploy de Produção Web** | ⚙️ Aguardando Projeto Firebase | Web (Firebase) | Pronto para deploy assim que criado o projeto dedicado do Vrum. |
 | **Repositório Oficial no GitHub** | ✅ Concluído | GitHub | Publicado com segurança total em [https://github.com/willan23/Vrum](https://github.com/willan23/Vrum). |
 
 ---
